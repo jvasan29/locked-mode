@@ -1,18 +1,21 @@
 import { cpSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite";
 
+const rootDir = fileURLToPath(new URL(".", import.meta.url));
+
 export default defineConfig(({ mode }) => {
-  const outDir = resolve(__dirname, `dist/${mode}`);
+  const outDir = resolve(rootDir, `dist/${mode}`);
   return {
     build: {
       outDir,
       emptyOutDir: true,
       rollupOptions: {
         input: {
-          background: resolve(__dirname, "src/background.ts"),
-          popup: resolve(__dirname, "popup.html"),
-          blocked: resolve(__dirname, "blocked.html"),
+          background: resolve(rootDir, "src/background.ts"),
+          popup: resolve(rootDir, "popup.html"),
+          blocked: resolve(rootDir, "blocked.html"),
         },
         output: { entryFileNames: "[name].js", chunkFileNames: "chunks/[name]-[hash].js", assetFileNames: "assets/[name][extname]" },
       },
@@ -21,9 +24,9 @@ export default defineConfig(({ mode }) => {
       name: "locked-mode-extension-assets",
       closeBundle() {
         mkdirSync(outDir, { recursive: true });
-        const manifest = readFileSync(resolve(__dirname, `manifests/${mode}.json`), "utf8");
+        const manifest = readFileSync(resolve(rootDir, `manifests/${mode}.json`), "utf8");
         writeFileSync(resolve(outDir, "manifest.json"), manifest);
-        cpSync(resolve(__dirname, "src/shared.css"), resolve(outDir, "shared.css"));
+        cpSync(resolve(rootDir, "src/shared.css"), resolve(outDir, "shared.css"));
       },
     }],
   };

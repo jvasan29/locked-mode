@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "Locked Mode",
+  "version": "0.1.0",
+  "description": "Select open sites and enforce your active Locked Mode sessions.",
+  "permissions": ["tabs", "storage", "alarms", "nativeMessaging", "declarativeNetRequest"],
+  "host_permissions": ["http://*/*", "https://*/*"],
+  "background": { "service_worker": "background.js", "type": "module" },
+  "action": { "default_title": "Locked Mode", "default_popup": "popup.html" },
+  "web_accessible_resources": [{ "resources": ["blocked.html", "shared.css"], "matches": ["<all_urls>"] }]
+}

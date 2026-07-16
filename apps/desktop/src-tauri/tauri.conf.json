@@ -1,0 +1,33 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Locked Mode",
+  "version": "0.1.0",
+  "identifier": "dev.lockedmode.desktop",
+  "build": {
+    "beforeDevCommand": "pnpm dev",
+    "devUrl": "http://localhost:1420",
+    "beforeBuildCommand": "pnpm build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [{
+      "title": "Locked Mode",
+      "width": 1180,
+      "height": 760,
+      "minWidth": 920,
+      "minHeight": 640,
+      "resizable": true,
+      "fullscreen": false,
+      "center": true
+    }],
+    "security": { "csp": "default-src 'self'; img-src 'self' asset: data:; style-src 'self' 'unsafe-inline'; connect-src ipc: http://ipc.localhost" }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis"],
+    "shortDescription": "Strict focus sessions for Windows",
+    "longDescription": "A private, local-first app and website blocker for immutable focus sessions.",
+    "copyright": "Copyright 2026 Locked Mode contributors",
+    "category": "Productivity"
+  }
+}

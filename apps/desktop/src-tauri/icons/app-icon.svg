@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Locked Mode shield">
+  <defs>
+    <linearGradient id="background" x1="64" y1="32" x2="448" y2="480" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#719CFF"/>
+      <stop offset="1" stop-color="#356EE6"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="118" fill="#0B1020"/>
+  <path d="M256 68 414 132v112c0 102-62 174-158 202C160 418 98 346 98 244V132L256 68Z" fill="url(#background)"/>
+  <path d="M184 238h144a24 24 0 0 1 24 24v104a24 24 0 0 1-24 24H184a24 24 0 0 1-24-24V262a24 24 0 0 1 24-24Z" fill="#F8FAFC"/>
+  <path d="M204 238v-34a52 52 0 0 1 104 0v34" fill="none" stroke="#F8FAFC" stroke-width="28" stroke-linecap="round"/>
+  <circle cx="256" cy="308" r="18" fill="#356EE6"/>
+  <path d="M256 324v28" stroke="#356EE6" stroke-width="16" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,15 @@
+[package]
+name = "locked-mode-service"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+chrono.workspace = true
+locked-mode-core = { path = "../locked-mode-core" }
+sha2.workspace = true
+sysinfo = "0.33"
+tracing.workspace = true
+tracing-subscriber.workspace = true
+windows-service = "0.8"

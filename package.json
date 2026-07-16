@@ -1,0 +1,17 @@
+{
+  "name": "locked-mode",
+  "version": "0.1.0",
+  "private": true,
+  "license": "GPL-3.0-only",
+  "packageManager": "pnpm@10.33.2",
+  "scripts": {
+    "dev": "pnpm --filter @locked-mode/desktop dev",
+    "native:dev": "cargo build -p locked-mode-service -p locked-mode-bridge && pnpm tauri dev",
+    "build": "pnpm -r build",
+    "check": "pnpm -r check",
+    "test": "pnpm -r test",
+    "tauri": "pnpm --filter @locked-mode/desktop tauri",
+    "extension:dev": "pnpm --filter @locked-mode/browser-extension dev",
+    "extension:build": "pnpm --filter @locked-mode/browser-extension build"
+  }
+}

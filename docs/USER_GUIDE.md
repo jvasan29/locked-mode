@@ -1,6 +1,16 @@
 # Locked Mode installation and user guide
 
-Locked Mode is currently a source-built Windows development preview. It can enforce strict application sessions on the machine where its Windows service is installed. There is no signed public installer yet.
+Locked Mode is currently an unsigned Windows preview. It can enforce strict application sessions on the machine where its Windows service is installed. Browser extensions still use a manual development setup until their store IDs are reserved.
+
+## Install the preview
+
+1. Open the [GitHub Releases page](https://github.com/jvasan29/locked-mode/releases).
+2. Download the latest `x64-setup.exe` file.
+3. Run it and approve the Windows administrator prompt.
+4. If SmartScreen appears, review the publisher warning and continue only if the file came from the official repository.
+5. Open Locked Mode and confirm the enforcement engine reports **Ready**.
+
+The installer includes and starts the enforcement service automatically. It is not code-signed yet, so this preview is not a production-trust release.
 
 ## Before you start
 
@@ -17,7 +27,7 @@ You need:
 
 The development build has been exercised on Windows x64. Windows 11 ARM64 is an intended release target but still requires physical release testing.
 
-## Download and run
+## Build from source
 
 Open PowerShell and run:
 

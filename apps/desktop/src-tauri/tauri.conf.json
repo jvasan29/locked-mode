@@ -6,7 +6,7 @@
   "build": {
     "beforeDevCommand": "pnpm dev",
     "devUrl": "http://localhost:1420",
-    "beforeBuildCommand": "pnpm build",
+    "beforeBuildCommand": "pnpm build && powershell.exe -NoProfile -ExecutionPolicy Bypass -File ../../scripts/prepare-bundle.ps1",
     "frontendDist": "../dist"
   },
   "app": {
@@ -28,6 +28,13 @@
     "shortDescription": "Strict focus sessions for Windows",
     "longDescription": "A private, local-first app and website blocker for immutable focus sessions.",
     "copyright": "Copyright 2026 Locked Mode contributors",
-    "category": "Productivity"
+    "category": "Productivity",
+    "resources": ["resources/"],
+    "windows": {
+      "nsis": {
+        "installMode": "perMachine",
+        "installerHooks": "./windows/hooks.nsh"
+      }
+    }
   }
 }

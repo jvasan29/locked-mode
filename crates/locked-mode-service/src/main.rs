@@ -7,7 +7,7 @@ use std::{
     path::{Path, PathBuf},
     process::Command,
     sync::mpsc,
-    time::Duration,
+    time::{Duration, Instant},
 };
 use sysinfo::{ProcessesToUpdate, System};
 use tracing::{error, info, warn};
@@ -193,16 +193,38 @@ fn database_path() -> PathBuf {
 
 fn install() -> Result<()> {
     let exe = env::current_exe()?;
-    run_sc([
-        "create",
-        SERVICE_NAME,
-        "binPath=",
-        &exe.to_string_lossy(),
-        "start=",
-        "auto",
-        "obj=",
-        "LocalSystem",
-    ])?;
+    let executable = exe.to_string_lossy();
+    if service_exists() {
+        let engine = Engine::new(Store::open(database_path())?);
+        if !engine.all_active_sessions()?.is_empty() {
+            bail!("cannot replace the enforcement service while a strict session is active");
+        }
+        if service_is_running() {
+            run_sc(["stop", SERVICE_NAME])?;
+            wait_for_service_stop()?;
+        }
+        run_sc([
+            "config",
+            SERVICE_NAME,
+            "binPath=",
+            &executable,
+            "start=",
+            "auto",
+            "obj=",
+            "LocalSystem",
+        ])?;
+    } else {
+        run_sc([
+            "create",
+            SERVICE_NAME,
+            "binPath=",
+            &executable,
+            "start=",
+            "auto",
+            "obj=",
+            "LocalSystem",
+        ])?;
+    }
     run_sc(["description", SERVICE_NAME, DISPLAY_NAME])?;
     run_sc([
         "failure",
@@ -216,13 +238,72 @@ fn install() -> Result<()> {
     Ok(())
 }
 
+fn service_exists() -> bool {
+    Command::new("sc.exe")
+        .args(["query", SERVICE_NAME])
+        .output()
+        .ok()
+        .is_some_and(|output| service_query_contains_name(&String::from_utf8_lossy(&output.stdout)))
+}
+
+fn service_query_contains_name(stdout: &str) -> bool {
+    stdout.contains("SERVICE_NAME:") && stdout.contains(SERVICE_NAME)
+}
+
+fn service_is_running() -> bool {
+    Command::new("sc.exe")
+        .args(["query", SERVICE_NAME])
+        .output()
+        .ok()
+        .filter(|output| output.status.success())
+        .is_some_and(|output| String::from_utf8_lossy(&output.stdout).contains("RUNNING"))
+}
+
+fn wait_for_service_stop() -> Result<()> {
+    let deadline = Instant::now() + Duration::from_secs(15);
+    while Instant::now() < deadline {
+        if service_is_stopped() {
+            return Ok(());
+        }
+        std::thread::sleep(Duration::from_millis(200));
+    }
+    bail!("timed out waiting for the existing enforcement service to stop")
+}
+
+fn wait_for_service_absent() -> Result<()> {
+    let deadline = Instant::now() + Duration::from_secs(15);
+    while Instant::now() < deadline {
+        if !service_exists() {
+            return Ok(());
+        }
+        std::thread::sleep(Duration::from_millis(200));
+    }
+    bail!("timed out waiting for enforcement service deletion")
+}
+
+fn service_is_stopped() -> bool {
+    Command::new("sc.exe")
+        .args(["query", SERVICE_NAME])
+        .output()
+        .ok()
+        .filter(|output| output.status.success())
+        .is_some_and(|output| String::from_utf8_lossy(&output.stdout).contains("STOPPED"))
+}
+
 fn uninstall() -> Result<()> {
     let engine = Engine::new(Store::open(database_path())?);
     if !engine.all_active_sessions()?.is_empty() {
         bail!("cannot uninstall while a strict session is active");
     }
-    let _ = run_sc(["stop", SERVICE_NAME]);
-    run_sc(["delete", SERVICE_NAME])
+    if !service_exists() {
+        return Ok(());
+    }
+    if service_is_running() {
+        run_sc(["stop", SERVICE_NAME])?;
+        wait_for_service_stop()?;
+    }
+    run_sc(["delete", SERVICE_NAME])?;
+    wait_for_service_absent()
 }
 
 fn status() -> Result<()> {
@@ -268,6 +349,17 @@ mod tests {
         assert!(!identity_matches(
             &identity,
             Path::new(r"C:\Program Files\Example\example.exe")
+        ));
+    }
+
+    #[test]
+    fn missing_service_query_is_not_treated_as_installed() {
+        assert!(!service_query_contains_name(""));
+        assert!(!service_query_contains_name(
+            "[SC] EnumQueryServicesStatus:OpenService FAILED 1060"
+        ));
+        assert!(service_query_contains_name(
+            "SERVICE_NAME: LockedModeEngine\r\nSTATE: 4 RUNNING"
         ));
     }
 }

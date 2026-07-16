@@ -10,7 +10,7 @@ use std::{
     sync::Mutex,
 };
 use sysinfo::{ProcessesToUpdate, System};
-use tauri::State;
+use tauri::{Manager, State};
 use uuid::Uuid;
 
 struct AppState {
@@ -109,18 +109,26 @@ fn discover_apps() -> Vec<AppTarget> {
 }
 
 #[tauri::command]
-fn install_engine() -> Result<(), String> {
+fn install_engine(app: tauri::AppHandle) -> Result<(), String> {
     let desktop_exe = env::current_exe().map_err(message)?;
-    let service_exe = desktop_exe
+    let app_directory = desktop_exe
         .parent()
-        .ok_or_else(|| "Cannot locate the application directory".to_string())?
-        .join("locked-mode-service.exe");
-    if !service_exe.exists() {
-        return Err(
-            "The enforcement service binary is missing. Start development with `pnpm native:dev`."
-                .into(),
+        .ok_or_else(|| "Cannot locate the application directory".to_string())?;
+    let mut candidates = vec![app_directory.join("locked-mode-service.exe")];
+    if let Ok(resource_directory) = app.path().resource_dir() {
+        candidates.push(
+            resource_directory
+                .join("resources")
+                .join("locked-mode-service.exe"),
         );
+        candidates.push(resource_directory.join("locked-mode-service.exe"));
     }
+    let service_exe = candidates
+        .into_iter()
+        .find(|candidate| candidate.exists())
+        .ok_or_else(|| {
+            "The enforcement service binary is missing. Reinstall Locked Mode or start development with `pnpm native:dev`.".to_string()
+        })?;
     let escaped_path = service_exe.to_string_lossy().replace('\'', "''");
     // Do not use `-Wait` here. Waiting for the elevated child keeps a synchronous
     // Tauri command open and can make the webview appear frozen while Windows is

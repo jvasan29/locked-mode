@@ -43,6 +43,10 @@ pnpm native:dev
 
 The native app discovers running executables and writes its database to `%ProgramData%\LockedMode`. On first launch, open **Settings → Install engine** and approve the Windows administrator prompt. Strict-session controls remain disabled until the service reports that it is running. See the [user guide](docs/USER_GUIDE.md) for the complete setup, browser-extension steps, usage, and troubleshooting.
 
+## Install a preview release
+
+Download the latest Windows setup executable from [GitHub Releases](https://github.com/jvasan29/locked-mode/releases). The per-machine installer requests administrator access and installs both the desktop app and enforcement service. Preview installers are currently unsigned, so Windows SmartScreen may show an unknown-publisher warning. Browser extensions still require the manual development setup below.
+
 ## Browser-extension development
 
 Build extension bundles:

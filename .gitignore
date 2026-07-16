@@ -16,4 +16,5 @@ vite.config.d.ts
 .env.*
 !.env.example
 apps/desktop/src-tauri/gen/
+apps/desktop/src-tauri/resources/*.exe
 extensions/browser/.output/
